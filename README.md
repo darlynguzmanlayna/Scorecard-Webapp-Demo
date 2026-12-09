@@ -1,6 +1,6 @@
 # 📊 Team Performance Scorecard
 
-A multi-department KPI scorecard web app that turns weekly and monthly results into one 1–10 score per person, location and department. Leaders can see who is on target, what is slipping and what to do about it.
+The multi-department KPI scorecard web app turns weekly and monthly results into one 1–10 score per person, location and department. Leaders can see who is on target, what is slipping and what to do about it.
 
 > **Portfolio demo.** This copy runs entirely in the browser on **fictitious data**. All people, locations and numbers are generated. The production version runs on Firebase with Google sign-in and real company data, and none of that is included here.
 
@@ -67,4 +67,4 @@ Edits you make in the demo stay in memory and reset when you reload the page.
 
 ---
 
-Built by **Darlyn Guzman Layna** · www.linkedin.com/in/darlyn-guzman-layna-600518265
+Built by **Darlyn Guzman Layna** · ![Linkedin] www.linkedin.com/in/darlyn-guzman-layna-600518265
