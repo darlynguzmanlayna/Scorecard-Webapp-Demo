@@ -12,11 +12,11 @@ The multi-department KPI scorecard web app turns weekly and monthly results into
 
 ## The problem
 
-The leadership team reviewed performance in monthly board meetings built from separate spreadsheets. There was no single, consistent way to see how each **person** was doing. Department KPI decks showed totals but not who was driving them. Scoring rules also differed from sheet to sheet, and data entry and checking took hours each month.
+No single, consistent way to see how individual moving parts within departments are performing. Department KPI dashboards display information that applied to the performance of specific section of the company, but not the individual forces driving them.
 
 ## What I built
 
-One scorecard for **Sales, Operations, Quality and Estimates**, with the same scoring method everywhere:
+One scorecard for different job roles within **Sales and Operations**, with the same scoring method across departments. An estimates tab was added per ad hoc request from leadership in order to facilitate estimate accuracy performance. 
 
 - **Weighted 1–10 scores.** Each KPI is compared with its target (higher- or lower-is-better), turned into a 1–10 score and weighted. **KPIs are always listed from most to least important** by scorecard weight.
 - **Department pages.** Performance overview, scorecard table, person detail, side-by-side comparison and data entry for each department.
