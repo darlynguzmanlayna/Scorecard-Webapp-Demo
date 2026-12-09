@@ -67,4 +67,8 @@ Edits you make in the demo stay in memory and reset when you reload the page.
 
 ---
 
+## Skills shown
+
+JavaScript / HTML / CSS single-page app · Chart.js data visualization · KPI scorecard design (weighted 1–10 scores, targets, higher/lower-is-better rules) · click-to-drill reporting with source-data views and CSV export · Firebase (Firestore data modeling, Authentication, security rules, Hosting) · role-based access control · GitHub branches, pull requests and GitHub Actions (test site → live site) · data import, cleanup and auditing · building a working demo with a mock backend and generated data
+---
 Built by **Darlyn Guzman Layna** · ![Linkedin] www.linkedin.com/in/darlyn-guzman-layna-600518265
