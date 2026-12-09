@@ -1,10 +1,10 @@
-# 📊 Team Performance Scorecard
+# 📊 Department Key Performance Indicator (KPI) Scorecard
 
 The multi-department KPI scorecard web app turns weekly and monthly results into one 1–10 score per person, location and department. Leaders can see who is on target, what is slipping and what to do about it.
 
 > **Portfolio demo.** This copy runs entirely in the browser on **fictitious data**. All people, locations and numbers are generated. The production version runs on Firebase with Google sign-in and real company data, and none of that is included here.
 
-**▶ Live demo:** `https://darlynguzmanlayna.github.io/team-performance-scorecard/`
+**▶ Live demo:** [`https://darlynguzmanlayna.github.io/team-performance-scorecard/`](https://darlynguzmanlayna.github.io/Scorecard-Webapp-Demo/)
 
 ![Company performance](docs/screenshots/home.png)
 
