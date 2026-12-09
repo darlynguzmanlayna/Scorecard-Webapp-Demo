@@ -67,4 +67,4 @@ Edits you make in the demo stay in memory and reset when you reload the page.
 
 ---
 
-Built by **Darlyn Guzman Layna** · [LinkedIn](www.linkedin.com/in/darlyn-guzman-layna-600518265)
+Built by **Darlyn Guzman Layna** · www.linkedin.com/in/darlyn-guzman-layna-600518265
