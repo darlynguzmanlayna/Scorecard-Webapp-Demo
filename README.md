@@ -4,7 +4,7 @@ A multi-department KPI scorecard web app that turns weekly and monthly results i
 
 > **Portfolio demo.** This copy runs entirely in the browser on **fictitious data**. All people, locations and numbers are generated. The production version runs on Firebase with Google sign-in and real company data, and none of that is included here.
 
-**▶ Live demo:** `https://darlynguzmanlayna.github.io/team-performance-scorecard/`
+**▶ Live demo:** `https://<your-github-username>.github.io/team-performance-scorecard/`
 
 ![Company performance](docs/screenshots/home.png)
 
@@ -67,4 +67,4 @@ Edits you make in the demo stay in memory and reset when you reload the page.
 
 ---
 
-Built by **Darlyn Guzman Layna** · [LinkedIn](www.linkedin.com/in/darlyn-guzman-layna-600518265)
+Built by **Darlyn Guzman Layna** · [LinkedIn](https://linkedin.com/in/YOUR-PROFILE)
