@@ -1,0 +1,54 @@
+/* ============================================================================
+   "Clean Tabs" layout: top navigation with department tabs and a page row,
+   instead of the long sidebar. Visual-only: every page and calculation is the
+   same app underneath.
+   ============================================================================ */
+:root{--accent:#2563eb;--accent2:#1d4ed8;--border:#e2e8f0;--text:#0f172a;--text2:#334155;--gray:#475569;--tab-h:auto}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:#f6f8fb;flex-direction:column}
+#sidebar,#sb-show,#sb-hide{display:none!important}
+#main{min-height:0}
+
+#topbar{flex-shrink:0;background:#fff;border-bottom:1px solid #e2e8f0;position:relative;z-index:40}
+#topbar .tb-row{display:flex;align-items:center;gap:20px;padding:12px 28px;flex-wrap:wrap}
+#topbar .tb-brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
+#topbar .tb-brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 4px #dbe5f7}
+#topbar .tb-name{font-size:15px;font-weight:800;color:#0f172a;line-height:1.15}
+#topbar .tb-sub{font-size:11px;font-weight:600;letter-spacing:.08em;color:#475569}
+#topbar nav.tb-main{display:flex;gap:4px;flex:1 1 520px;overflow-x:auto;scrollbar-width:none}
+#topbar nav.tb-main::-webkit-scrollbar{display:none}
+#topbar .tb-tab{font:inherit;font-size:14px;font-weight:600;color:#334155;background:none;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;white-space:nowrap;min-height:40px}
+#topbar .tb-tab:hover{background:#f1f5f9;color:#0f172a}
+#topbar .tb-tab.on{background:#eaf1ff;color:#1d4ed8;font-weight:700}
+#topbar .tb-user{display:flex;align-items:center;gap:10px;font-size:12px;color:#475569;flex-shrink:0}
+#topbar .tb-user b{color:#0f172a;font-size:13px}
+#topbar .tb-demo{background:#fef3c7;color:#92400e;font-weight:700;font-size:10px;letter-spacing:.04em;padding:3px 8px;border-radius:999px}
+#topbar .tb-pages{display:flex;gap:4px;padding:0 28px 10px;flex-wrap:wrap;align-items:center}
+#topbar .tb-pages:empty{display:none}
+#topbar .tb-dept{font-size:12px;font-weight:700;color:#475569;letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+#topbar .tb-page{font:inherit;font-size:13px;font-weight:600;color:#334155;background:#f1f5f9;border:1px solid transparent;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:34px}
+#topbar .tb-page:hover{background:#e2e8f0;color:#0f172a}
+#topbar .tb-page.on{background:#0f172a;color:#fff}
+#topbar .tb-credit{font-size:11px;color:#475569}
+
+/* Pages: page header sits on the light background, content in white cards */
+.view-header{background:transparent;border-bottom:none;padding:24px 28px 8px}
+.view-title{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.view-sub{font-size:14px;color:#475569}
+.view-body{padding:16px 28px 32px}
+.kpi-card,.card,.chart-card,.list-item,.est-kpi,.comp-card,.emp-header,.todo-card,.tbl-wrap{border-radius:14px;border:1px solid #e2e8f0;box-shadow:none}
+.ins-box,.home-side{border-radius:14px}
+.form-input,.filter-bar select,.filter-bar input{border-radius:8px;border-color:#cbd5e1}
+.btn{border-radius:8px}
+thead{background:#f8fafc}
+th{color:#475569}
+
+@media (max-width:760px){
+  #topbar .tb-row{padding:10px 14px;gap:10px}
+  #topbar .tb-user{display:none}
+  #topbar nav.tb-main{flex-basis:100%;order:3}
+  #topbar .tb-pages{padding:0 14px 10px;flex-wrap:nowrap;overflow-x:auto}
+  .view-header{padding:16px 14px 6px}.view-body{padding:12px 14px 24px}
+}
+
+/* Demo notice sits at the bottom so it never covers the navigation */
+#test-site-banner{top:auto!important;bottom:12px!important;border-radius:999px!important;padding:6px 16px!important}

@@ -1,0 +1,151 @@
+rules_version = '2';
+
+// Team Performance Scorecard — who can read and write what.
+// Any signed-in account with a verified email (plus the master admins listed below)
+// with an access record can see anything. Scores are visible only to people allowed
+// to see that employee: admins, the employee themself, and users granted their
+// department + location or that specific person.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function email() { return request.auth.token.email.lower(); }
+    function inDomain() { return signedIn(); } // any verified email; what they can see comes from their access record
+    function isBuiltInMaster() {
+      return signedIn() && email() in ['demo.admin@example.com'];
+    }
+    function accPath() { return /databases/$(database)/documents/access/$(email()); }
+    function hasAcc() { return inDomain() && exists(accPath()); }
+    function acc() { return get(accPath()).data; }
+    function level() { return hasAcc() ? acc().get('level', 'none') : 'none'; }
+
+    function isMaster() { return isBuiltInMaster() || level() == 'master'; }
+    function isAdmin()  { return isMaster() || level() == 'admin'; }
+    function allowed()  { return isAdmin() || level() in ['view', 'entry']; }
+    function canEnter() { return isAdmin() || level() == 'entry'; }
+
+    // A person's job title as stored on their score records (matches the app's role keys)
+    function roleOf(p) {
+      return p.get('dept', '') == 'sales' ? (p.get('role', '') == 'sm' ? 'sm' : 'rep')
+           : p.get('dept', '') == 'qa' ? 'qa'
+           : (p.get('role', '').matches('r-.*') ? p.get('role', '') : 'r-cm');
+    }
+
+    // d = a score record: {personId, dept, branch, role}
+    function canSeeRec(d) {
+      return isAdmin() || (allowed() && (
+        acc().get('personId', '') == d.personId ||
+        d.personId in acc().get('peopleIds', []) ||
+        (('*' in acc().get('depts', []) || d.dept in acc().get('depts', [])) &&
+         ('*' in acc().get('branches', []) || d.branch in acc().get('branches', [])) &&
+         (acc().get('roles', []).size() == 0 || d.get('role', '') in acc().get('roles', [])))
+      ));
+    }
+    function canWriteFor(d) {
+      return acc().get('personId', '') == d.personId ||
+             (acc().get('entryScope', 'self') == 'team' && canSeeRec(d));
+    }
+
+    // Setup: locations, roles, KPIs, schedule, import rules
+    match /config/{doc} {
+      allow read: if allowed();
+      allow write: if isAdmin();
+    }
+    // Employee directory (names, jobs, departments, locations)
+    match /directory/{doc} {
+      allow read: if allowed();
+      allow write: if isAdmin();
+    }
+    // Termination reasons and the API key: administrators only
+    match /hr/{doc} {
+      allow read, write: if isAdmin();
+    }
+    match /private/{doc} {
+      allow read, write: if isAdmin();
+    }
+    // User access: people read their own record; master admins manage everyone's
+    match /access/{em} {
+      allow read: if isAdmin() || (signedIn() && em == email());
+      allow write: if isMaster();
+    }
+    // Sign-in log so admins can grant access to people who are waiting
+    match /visitors/{em} {
+      allow read: if isAdmin();
+      allow write: if signedIn() && em == email() && (inDomain() || isBuiltInMaster());
+    }
+    // Estimates (pricing summaries by location): master admins, plus users a master admin turned Estimates on for.
+    // Non-administrators only see the locations in their access; administrators with Estimates can import/edit.
+    match /estimates/{doc} {
+      function estOn() { return isMaster() || (hasAcc() && acc().get('estimates', false) == true); }
+      allow read: if estOn() && (isAdmin() || doc == '_config' || '*' in acc().get('branches', [])
+                                 || (resource != null && resource.data.branch in acc().get('branches', [])));
+      allow write: if isAdmin() && estOn();
+    }
+    // Crew Leader job data (closed-job hours). One document per crew lead per year, carrying the same
+    // personId / dept / branch / role as their score records, so people see exactly the crew leads whose
+    // scorecards they can see. The _config document only lists which documents exist. Administrators upload.
+    match /opsjobs/{doc} {
+      allow get: if (doc == '_config' && allowed()) || isAdmin()
+                 || (doc != '_config' && resource != null && canSeeRec(resource.data));
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+    // Each person's own saved settings (saved report templates)
+    match /prefs/{em} {
+      allow read, write: if signedIn() && em == email() && (inDomain() || isBuiltInMaster());
+    }
+    // Audit log: everyone's changes are recorded under their own name, one document per person per day.
+    // Only master admins can read it; entries can be added but never edited or removed.
+    match /audit/{docId} {
+      allow read: if isMaster();
+      allow create: if allowed() && request.resource.data.by == email()
+                    && docId == request.resource.data.day + '__' + email();
+      allow update: if allowed() && request.resource.data.by == email()
+                    && request.resource.data.day == resource.data.day
+                    && docId == resource.data.day + '__' + email()
+                    && request.resource.data.e.diff(resource.data.e).changedKeys().size() == 0
+                    && request.resource.data.e.diff(resource.data.e).removedKeys().size() == 0;
+      allow delete: if false;
+    }
+    // "Something changed" signal for open pages
+    match /meta/{doc} {
+      allow read, write: if allowed();
+    }
+
+    // Scores: one record per person per year
+    match /scores/{docId} {
+      function validNew() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/directory/all).data.people[d.personId];
+        return docId == d.personId + '__' + string(d.year)
+            && p.get('dept', '') == d.dept
+            && p.get('branch', '') == d.branch
+            && d.get('role', '') == roleOf(p)
+            && canWriteFor(d);
+      }
+      allow list: if isAdmin();
+      allow get: if isAdmin() || (resource != null && canSeeRec(resource.data));
+      allow create: if isAdmin() || (canEnter() && validNew());
+      allow update: if isAdmin() || (canEnter()
+                      && canWriteFor(resource.data)
+                      && request.resource.data.personId == resource.data.personId
+                      && request.resource.data.dept == resource.data.dept
+                      && request.resource.data.branch == resource.data.branch
+                      && request.resource.data.get('role', '') == resource.data.get('role', '')
+                      && request.resource.data.year == resource.data.year);
+      allow delete: if isAdmin();
+    }
+
+    // Action plans, grouped by location: admins and managers of that location
+    match /todos/{loc} {
+      function managesLoc() {
+        return allowed() && acc().get('entryScope', 'self') == 'team'
+               && ('*' in acc().get('branches', []) || loc in acc().get('branches', []));
+      }
+      allow read: if isAdmin() || managesLoc();
+      allow write: if isAdmin() || (canEnter() && managesLoc());
+    }
+  }
+}
